@@ -1,0 +1,10 @@
+.vscode/
+__pycache__/
+*.pyc
+*.db
+*.db-journal
+.env
+!.env.example
+backup_db/
+main_temp_*.db
+SECURITY.md

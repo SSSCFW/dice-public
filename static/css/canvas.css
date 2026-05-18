@@ -1,0 +1,576 @@
+body {
+  background: linear-gradient(90deg, #d4af37, #8b6914);
+}
+
+html, body, canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* RPG風テキストボックス */
+.rpg-textbox {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 600px;
+  min-height: 120px;
+  background: linear-gradient(145deg, #2a1810, #3d2519);
+  border: 4px solid #8b6914;
+  border-radius: 15px;
+  box-shadow: 
+    0 0 20px rgba(139, 105, 20, 0.6),
+    inset 0 2px 4px rgba(255, 255, 255, 0.1),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+  padding: 20px;
+  font-family: 'Courier New', monospace;
+  font-size: 24px;
+  color: #f4e4c1;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  animation: textboxSlideUp 0.3s ease-out;
+}
+
+.rpg-textbox::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  background: linear-gradient(45deg, #8b6914, #d4af37, #8b6914);
+  border-radius: 20px;
+  z-index: -1;
+  opacity: 0.7;
+}
+
+.rpg-textbox-content {
+  position: relative;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+}
+
+.rpg-textbox-name {
+  position: absolute;
+  top: -15px;
+  left: 20px;
+  background: linear-gradient(145deg, #8b6914, #d4af37);
+  color: #2a1810;
+  padding: 5px 15px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 14px;
+  text-shadow: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.rpg-textbox-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  width: 25px;
+  height: 25px;
+  background: #8b6914;
+  border: 2px solid #d4af37;
+  border-radius: 50%;
+  color: #f4e4c1;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.rpg-textbox-close:hover {
+  background: #d4af37;
+  color: #2a1810;
+  transform: scale(1.1);
+}
+
+.rpg-textbox-arrow {
+  position: absolute;
+  bottom: 10px;
+  right: 20px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 12px solid #f4e4c1;
+  animation: arrowBlink 1.5s infinite;
+}
+
+.rpg-textbox-progress {
+  position: absolute;
+  bottom: 8px;
+  left: 20px;
+  right: 50px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.rpg-textbox-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #d4af37, #8b6914);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 4px rgba(212, 175, 55, 0.6);
+}
+
+@keyframes textboxSlideUp {
+  from {
+    transform: translateX(-50%) translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes arrowBlink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.3; }
+}
+
+/* テキストボックスが非表示の時 */
+.rpg-textbox.hidden {
+  transform: translateX(-50%) translateY(100%);
+  opacity: 0;
+  transition: all 0.3s ease-in;
+}
+
+/* サイコロアニメーション */
+.dice-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1500;
+  animation: overlayFadeIn 0.3s ease-out;
+}
+
+.dice-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2000;
+  perspective: 1000px;
+}
+
+.dice {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: diceRoll 2s ease-in-out;
+}
+
+.dice-face {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(145deg, #ffffff, #f0f0f0);
+  border: 2px solid #333;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+}
+
+.dice-face:nth-child(1) { transform: rotateY(0deg) translateZ(40px); }
+.dice-face:nth-child(2) { transform: rotateY(90deg) translateZ(40px); }
+.dice-face:nth-child(3) { transform: rotateY(180deg) translateZ(40px); }
+.dice-face:nth-child(4) { transform: rotateY(-90deg) translateZ(40px); }
+.dice-face:nth-child(5) { transform: rotateX(90deg) translateZ(40px); }
+.dice-face:nth-child(6) { transform: rotateX(-90deg) translateZ(40px); }
+
+.dice-dot {
+  width: 12px;
+  height: 12px;
+  background: #333;
+  border-radius: 50%;
+  position: absolute;
+}
+
+/* サイコロの目のドット配置 */
+.face-1 .dice-dot:nth-child(1) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+.face-2 .dice-dot:nth-child(1) { top: 20%; left: 20%; }
+.face-2 .dice-dot:nth-child(2) { bottom: 20%; right: 20%; }
+
+.face-3 .dice-dot:nth-child(1) { top: 20%; left: 20%; }
+.face-3 .dice-dot:nth-child(2) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.face-3 .dice-dot:nth-child(3) { bottom: 20%; right: 20%; }
+
+.face-4 .dice-dot:nth-child(1) { top: 20%; left: 20%; }
+.face-4 .dice-dot:nth-child(2) { top: 20%; right: 20%; }
+.face-4 .dice-dot:nth-child(3) { bottom: 20%; left: 20%; }
+.face-4 .dice-dot:nth-child(4) { bottom: 20%; right: 20%; }
+
+.face-5 .dice-dot:nth-child(1) { top: 20%; left: 20%; }
+.face-5 .dice-dot:nth-child(2) { top: 20%; right: 20%; }
+.face-5 .dice-dot:nth-child(3) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.face-5 .dice-dot:nth-child(4) { bottom: 20%; left: 20%; }
+.face-5 .dice-dot:nth-child(5) { bottom: 20%; right: 20%; }
+
+.face-6 .dice-dot:nth-child(1) { top: 20%; left: 20%; }
+.face-6 .dice-dot:nth-child(2) { top: 20%; right: 20%; }
+.face-6 .dice-dot:nth-child(3) { top: 50%; left: 20%; transform: translate(0%, -50%); }
+.face-6 .dice-dot:nth-child(4) { top: 50%; right: 20%; transform: translate(0%, -50%); }
+.face-6 .dice-dot:nth-child(5) { bottom: 20%; left: 20%; }
+.face-6 .dice-dot:nth-child(6) { bottom: 20%; right: 20%; }
+
+@keyframes diceRoll {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg) translateY(0px);
+  }
+  25% {
+    transform: rotateX(360deg) rotateY(180deg) translateY(-200px);
+  }
+  50% {
+    transform: rotateX(720deg) rotateY(360deg) translateY(-250px);
+  }
+  75% {
+    transform: rotateX(1080deg) rotateY(540deg) translateY(-100px);
+  }
+  100% {
+    transform: rotateX(1440deg) rotateY(720deg) translateY(0px);
+  }
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlayFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes messageFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes messageFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* クリア演出 */
+.clear-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: overlayFadeIn 0.5s ease-out;
+}
+
+.clear-message {
+  font-size: 48px;
+  font-weight: bold;
+  color: #FFD700;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.8),
+               0 0 40px rgba(255, 215, 0, 0.6),
+               2px 2px 4px rgba(0, 0, 0, 0.8);
+  animation: clearPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes clearPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.9; }
+}
+
+/* 花火エフェクト */
+.firework {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  z-index: 3500;
+}
+
+@keyframes fireworkExplode {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* マップ情報オーバーレイ */
+#map-info-overlay {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+#custom-message-display {
+  background: linear-gradient(145deg, #2a1810, #3d2519);
+  color: #FFD700;
+  padding: 15px 25px;
+  border-radius: 12px;
+  border: 3px solid #8b6914;
+  font-size: 18px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+  animation: mapInfoSlideIn 0.5s ease-out;
+  max-width: 400px;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+#current-map-name, #boss-dice-info {
+  background: rgba(42, 24, 16, 0.85);
+  color: #FFD700;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 3px solid #8b6914;
+  font-size: 20px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+  animation: mapInfoSlideIn 0.5s ease-out;
+}
+
+#boss-dice-info {
+  color: #FF6B6B;
+  border-color: #d4af37;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1.4;
+}
+
+@keyframes mapInfoSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* クリア報酬オーバーレイ */
+#clear-rewards-overlay {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: 300px;
+}
+
+.clear-reward-header {
+  background: linear-gradient(145deg, rgba(139, 105, 20, 0.95), rgba(212, 175, 55, 0.95));
+  color: #2a1810;
+  padding: 10px 25px;
+  border-radius: 15px 15px 0 0;
+  border: 3px solid #FFD700;
+  border-bottom: none;
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5),
+              inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  animation: rewardSlideIn 0.5s ease-out;
+}
+
+.clear-reward-item {
+  background: rgba(42, 24, 16, 0.5);
+  color: #f4e4c1;
+  padding: 3px 10px;
+  border-left: 3px solid #8b6914;
+  border-right: 3px solid #8b6914;
+  font-size: 16px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: rewardSlideIn 0.5s ease-out;
+}
+
+.clear-reward-item:last-child {
+  border-radius: 0 0 15px 15px;
+  border-bottom: 3px solid #8b6914;
+}
+
+.clear-reward-item.current {
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.3), rgba(139, 105, 20, 0.3));
+  border-left-color: #FFD700;
+  border-right-color: #FFD700;
+  color: #FFD700;
+  animation: rewardPulse 2s ease-in-out infinite, rewardSlideIn 0.5s ease-out;
+}
+
+.clear-reward-item.current:last-child {
+  border-bottom-color: #FFD700;
+}
+
+.reward-icon {
+  font-size: 24px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.reward-text {
+  flex: 1;
+}
+
+@keyframes rewardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rewardPulse {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 20px rgba(255, 215, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 30px rgba(255, 215, 0, 0.6);
+  }
+}
+
+/* スタッフロール */
+#staff-roll {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.staff-roll-content {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  animation: staffRollScroll 30s linear infinite;
+  color: #FFD700;
+  font-family: 'Courier New', monospace;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.staff-roll-title {
+  font-size: 48px;
+  font-weight: bold;
+  margin-bottom: 60px;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  color: #FFD700;
+}
+
+.staff-roll-section {
+  margin-bottom: 80px;
+}
+
+.staff-roll-role {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #FFA500;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.staff-roll-name {
+  font-size: 40px;
+  margin-bottom: 10px;
+  color: #FFFFFF;
+  font-weight: normal;
+}
+
+.staff-roll-thanks {
+  font-size: 36px;
+  margin-top: 100px;
+  font-style: italic;
+  color: #FFD700;
+}
+
+@keyframes staffRollScroll {
+  0% {
+    top: 100%;
+  }
+  100% {
+    top: -100%;
+  }
+}

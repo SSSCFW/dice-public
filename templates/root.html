@@ -1,0 +1,20 @@
+{% extends "template.html" %}
+
+{% block head %}
+    <script>
+        window.onload = function() {
+            const ViewLink = document.getElementById("view-link");
+            const ControlLink = document.getElementById("control-link");
+            ViewLink.setAttribute("href", DOMAIN + "/view");
+            ControlLink.setAttribute("href", DOMAIN + "/control");
+        }
+
+    </script>
+{% endblock %}
+
+{% block body %}
+    <main>
+        <a id="view-link" href="" style="display: block; cursor: pointer;">View (スクリーン表示用)</a>
+        <a id="control-link" href="" style="display: block; cursor: pointer;">Control (管理用)</a>
+    </main>
+{% endblock %}
